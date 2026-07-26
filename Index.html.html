@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Question 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:    #E8537A;
+    --blush:   #F5A7BC;
+    --petal:   #FAD4DF;
+    --plum:    #8B3A62;
+    --lavender:#C9A8D4;
+    --cream:   #FFF5F8;
+    --glass:   rgba(255,255,255,0.18);
+    --glass-b: rgba(255,255,255,0.35);
+    --shadow:  rgba(139,58,98,0.18);
+  }
+
+  html, body {
+    width: 100%; height: 100%; overflow-x: hidden;
+    font-family: 'Lato', sans-serif;
+    background: linear-gradient(135deg, #1a0a10 0%, #3d1430 40%, #1e0b28 100%);
+    color: #fff;
+  }
+
+  /* ── LOADING ── */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a0a10 0%, #3d1430 60%, #1e0b28 100%);
+    transition: opacity .7s ease;
+  }
+  #loader .heart-pulse {
+    font-size: 5rem;
+    animation: pulse 1s infinite;
+  }
+  #loader p {
+    margin-top: 1.2rem; font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--blush); font-size: 1.2rem; letter-spacing: .08em;
+  }
+  @keyframes pulse {
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.3); }
+  }
+  #loader.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── CANVAS ── */
+  #particles-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+
+  /* ── PAGES ── */
+  .page {
+    position: fixed; inset: 0; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .7s ease, transform .7s ease;
+    transform: translateY(30px);
+    overflow-y: auto;
+  }
+  .page.active {
+    opacity: 1; pointer-events: all; transform: translateY(0);
+  }
+
+  /* ── GLASSMORPHISM CARD ── */
+  .glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 24px;
+    box-shadow: 0 8px 40px var(--shadow);
+    padding: 2.5rem 2rem;
+    width: 100%; max-width: 520px;
+    text-align: center;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    line-height: 1.2;
+    color: #fff;
+    text-shadow: 0 2px 20px rgba(232,83,122,.5);
+  }
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: var(--petal);
+    margin-bottom: .5rem;
+  }
+  .subtitle {
+    font-size: 1rem; color: var(--blush); margin-top: .5rem; font-weight: 300;
+    letter-spacing: .04em;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .85rem 2.2rem; border-radius: 50px; border: none;
+    font-family: 'Lato', sans-serif; font-size: 1.05rem; font-weight: 700;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    letter-spacing: .04em;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 24px var(--shadow); }
+  .btn:active { transform: scale(.96); }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose), var(--plum));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(232,83,122,.4);
+  }
+  .btn-no {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    color: #fff;
+  }
+  .btn-outline {
+    background: transparent; border: 1.5px solid var(--blush); color: var(--blush);
+  }
+  .btn-outline:hover { background: rgba(245,167,188,.12); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--rose), var(--plum));
+    color: #fff; box-shadow: 0 4px 20px rgba(232,83,122,.4);
+  }
+
+  /* ── PAGE 1: Proposal ── */
+  #page-proposal .big-heart {
+    font-size: 4rem; margin-bottom: 1rem;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-12px); }
+  }
+  .btn-row {
+    display: flex; gap: 1.2rem; justify-content: center; margin-top: 1.8rem; flex-wrap: wrap;
+  }
+  #btn-no {
+    position: fixed; transition: left .35s cubic-bezier(.22,1,.36,1), top .35s cubic-bezier(.22,1,.36,1);
+    z-index: 50;
+  }
+  .no-msg {
+    position: fixed; z-index: 49;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px; padding: .5rem 1rem;
+    font-size: .85rem; color: var(--petal);
+    pointer-events: none;
+    opacity: 0; transition: opacity .3s;
+  }
+  .no-msg.show { opacity: 1; }
+
+  /* ── PAGE 2: Yes celebration ── */
+  #page-yes .yay { font-size: 3.5rem; margin-bottom: .8rem; }
+  .form-group { margin-top: 1.2rem; text-align: left; }
+  .form-group label {
+    display: block; font-size: .85rem; color: var(--blush);
+    margin-bottom: .4rem; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px; padding: .75rem 1rem;
+    color: #fff; font-size: 1rem; font-family: 'Lato', sans-serif;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .form-input::placeholder { color: rgba(255,255,255,0.4); }
+  .form-input:focus, .form-select:focus {
+    border-color: var(--rose); box-shadow: 0 0 0 3px rgba(232,83,122,.2);
+  }
+  .form-select option { background: #3d1430; color: #fff; }
+
+  /* ── PAGE 3: Food ── */
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 1rem; margin-top: 1.4rem;
+  }
+  .food-card {
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 18px; padding: .9rem .5rem;
+    cursor: pointer; transition: transform .25s, background .25s, border-color .25s;
+    text-align: center; user-select: none;
+  }
+  .food-card:hover {
+    transform: translateY(-5px) scale(1.04);
+    background: rgba(232,83,122,0.18);
+    border-color: var(--rose);
+  }
+  .food-card.selected {
+    background: rgba(232,83,122,0.28);
+    border-color: var(--rose);
+    box-shadow: 0 0 18px rgba(232,83,122,.35);
+  }
+  .food-card .emoji { font-size: 2rem; }
+  .food-card .name { font-size: .78rem; margin-top: .35rem; color: var(--petal); font-weight: 600; }
+  #page-food .glass-card { max-width: 620px; }
+
+  /* ── PAGE 4: Summary ── */
+  .summary-header {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: #fff;
+    text-shadow: 0 2px 20px rgba(232,83,122,.5);
+    margin-bottom: 1.4rem;
+  }
+  .summary-row {
+    display: flex; align-items: flex-start; gap: .8rem;
+    background: rgba(255,255,255,0.08); border-radius: 14px;
+    padding: .9rem 1.2rem; margin-bottom: .8rem; text-align: left;
+  }
+  .summary-row .icon { font-size: 1.4rem; flex-shrink: 0; margin-top: .1rem; }
+  .summary-row .label { font-size: .75rem; color: var(--blush); text-transform: uppercase; letter-spacing: .06em; }
+  .summary-row .value { font-size: 1rem; color: #fff; font-weight: 600; margin-top: .2rem; }
+  .summary-food-list { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+  .summary-food-tag {
+    background: rgba(232,83,122,0.25); border: 1px solid rgba(232,83,122,.4);
+    border-radius: 20px; padding: .25rem .8rem; font-size: .82rem; color: var(--petal);
+  }
+  .summary-closing {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--blush); margin-top: 1.4rem; line-height: 1.6; font-size: 1rem;
+  }
+  .glow-line {
+    width: 80px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 1rem auto;
+    border-radius: 2px;
+    animation: glowpulse 2s ease-in-out infinite;
+  }
+  @keyframes glowpulse {
+    0%,100%{ box-shadow: 0 0 8px var(--rose); }
+    50%{ box-shadow: 0 0 20px var(--rose), 0 0 40px var(--rose); }
+  }
+
+  /* ── CONFETTI ── */
+  #confetti-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 99;
+  }
+
+  /* ── MUTE BUTTON ── */
+  #mute-btn {
+    position: fixed; top: 1rem; right: 1rem; z-index: 200;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 50%; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.2rem; transition: background .2s;
+    color: #fff;
+  }
+  #mute-btn:hover { background: rgba(232,83,122,0.3); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 2;
+    text-align: center; padding: .6rem;
+    font-size: .78rem; color: rgba(255,255,255,0.35);
+    pointer-events: none;
+  }
+
+  /* ── THEME TOGGLE ── */
+  #theme-btn {
+    position: fixed; top: 1rem; left: 1rem; z-index: 200;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 50%; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.1rem; transition: background .2s; color: #fff;
+  }
+  #theme-btn:hover { background: rgba(232,83,122,0.3); }
+
+  body.light {
+    background: linear-gradient(135deg, #ffe4ee 0%, #f8d0e4 40%, #ead5f5 100%);
+    color: #3d1430;
+  }
+  body.light .glass-card {
+    background: rgba(255,255,255,0.6); border-color: rgba(200,100,140,.25);
+    box-shadow: 0 8px 40px rgba(139,58,98,.12);
+  }
+  body.light h1 { color: var(--plum); }
+  body.light h2 { color: var(--plum); }
+  body.light .subtitle { color: var(--rose); }
+  body.light .summary-row { background: rgba(232,83,122,0.07); }
+  body.light .summary-row .value { color: var(--plum); }
+  body.light .form-input, body.light .form-select {
+    background: rgba(255,255,255,0.7); border-color: rgba(232,83,122,.3); color: var(--plum);
+  }
+  body.light .food-card { background: rgba(255,255,255,0.5); border-color: rgba(232,83,122,.2); }
+  body.light .food-card .name { color: var(--plum); }
+  body.light footer { color: rgba(60,20,50,.35); }
+  body.light #mute-btn, body.light #theme-btn { background: rgba(255,255,255,0.6); color: var(--plum); }
+
+  /* ── TYPING CURSOR ── */
+  .typing::after {
+    content: '|'; animation: blink .7s step-end infinite;
+    color: var(--rose);
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── SCROLL ── */
+  .page { scrollbar-width: thin; scrollbar-color: var(--rose) transparent; }
+
+  /* ── STEP INDICATOR ── */
+  .steps {
+    display: flex; gap: .5rem; justify-content: center; margin-bottom: 1.5rem;
+  }
+  .step-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.25); transition: background .3s, transform .3s;
+  }
+  .step-dot.active { background: var(--rose); transform: scale(1.3); }
+  .step-dot.done { background: var(--blush); }
+
+  /* ── VALIDATION ── */
+  .form-input.error, .form-select.error {
+    border-color: #f0a8a8 !important;
+    box-shadow: 0 0 0 3px rgba(240,100,100,.2) !important;
+    animation: shake .3s ease;
+  }
+  @keyframes shake {
+    0%,100%{ transform: translateX(0); }
+    25%{ transform: translateX(-6px); }
+    75%{ transform: translateX(6px); }
+  }
+  .field-error {
+    font-size: .78rem; color: #f0a8a8; margin-top: .3rem;
+    display: none; padding-left: .2rem;
+  }
+  .field-error.show { display: block; }
+
+  /* ── DONE BUTTON (romantic) ── */
+  .btn-done {
+    background: linear-gradient(135deg, #E8537A, #8B3A62);
+    color: #fff; font-size: 1rem;
+    box-shadow: 0 4px 24px rgba(232,83,122,.5);
+    animation: heartbeat 1.8s ease-in-out infinite;
+    border: none;
+  }
+  @keyframes heartbeat {
+    0%,100%{ transform: scale(1); box-shadow: 0 4px 24px rgba(232,83,122,.5); }
+    14%{ transform: scale(1.08); box-shadow: 0 6px 32px rgba(232,83,122,.7); }
+    28%{ transform: scale(1); }
+    42%{ transform: scale(1.05); box-shadow: 0 5px 28px rgba(232,83,122,.6); }
+    70%{ transform: scale(1); }
+  }
+
+
+
+  @media (max-width: 480px) {
+    .glass-card { padding: 1.8rem 1.2rem; }
+    .food-grid { grid-template-columns: repeat(3, 1fr); }
+    .btn-row { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="heart-pulse">💖</div>
+  <p>Something special is loading…</p>
+</div>
+
+<!-- PARTICLES -->
+<canvas id="particles-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- CONTROLS -->
+<button id="mute-btn" title="Toggle music">🎵</button>
+<button id="theme-btn" title="Toggle theme">🌙</button>
+
+<!-- PAGE 1: PROPOSAL -->
+<div class="page active" id="page-proposal">
+  <div class="glass-card">
+    <div class="big-heart">💝</div>
+    <h1 id="main-heading" class="typing"></h1>
+    <p class="subtitle" id="main-sub"></p>
+    <div class="btn-row">
+      <button class="btn btn-yes" id="btn-yes">💖 Yes!</button>
+    </div>
+  </div>
+</div>
+<!-- No button is injected into body so it can roam freely -->
+<div id="no-tooltip" class="no-msg"></div>
+
+<!-- PAGE 2: DATE DETAILS -->
+<div class="page" id="page-yes">
+  <div class="glass-card">
+    <div class="steps">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+    <div class="yay">🥳</div>
+    <h2 id="yay-heading"></h2>
+    <p class="subtitle">Now let's plan our perfect day together…</p>
+
+    <div class="form-group">
+      <label>💕 Your Name <span style="color:var(--rose)">*</span></label>
+      <input class="form-input" id="name-input" placeholder="What's your name, beautiful?">
+      <div class="field-error" id="err-name">Please tell me your name 🥺</div>
+    </div>
+
+    <div class="form-group">
+      <label>📍 Where should we go? <span style="color:var(--rose)">*</span></label>
+      <select class="form-select" id="location-select">
+        <option value="">— pick a spot or type below —</option>
+        <option>Central Park 🌳</option>
+        <option>Rooftop Restaurant 🌆</option>
+        <option>Beach Sunset 🌅</option>
+        <option>Cozy Café ☕</option>
+        <option>Botanical Garden 🌸</option>
+        <option>Cinema &amp; Dinner 🎬</option>
+        <option>Candlelit Home Dinner 🕯️</option>
+        <option>Surprise me! ✨</option>
+      </select>
+      <input class="form-input" id="location-custom" placeholder="or type a custom place…" style="margin-top:.6rem">
+      <div class="field-error" id="err-location">Please choose or enter a location 📍</div>
+    </div>
+
+    <div class="form-group">
+      <label>📅 Pick a date <span style="color:var(--rose)">*</span></label>
+      <input type="date" class="form-input" id="date-input">
+      <div class="field-error" id="err-date">Please pick a date for our special day 📅</div>
+    </div>
+
+    <div class="form-group">
+      <label>🕒 Preferred time <span style="color:var(--rose)">*</span></label>
+      <input type="time" class="form-input" id="time-input">
+      <div class="field-error" id="err-time">Please pick a time for our date 🕒</div>
+    </div>
+
+    <div style="margin-top:1.6rem; display:flex; gap:.8rem; justify-content:center;">
+      <button class="btn btn-primary" id="btn-next-food">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: FOOD -->
+<div class="page" id="page-food">
+  <div class="glass-card" style="max-width:620px">
+    <div class="steps">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+    </div>
+    <h2>What would you like to eat? 🍽️</h2>
+    <p class="subtitle">Pick as many as your heart desires</p>
+    <div class="food-grid" id="food-grid"></div>
+    <div class="field-error" id="err-food" style="text-align:center;margin-top:.5rem">Please pick at least one food item 🍽️</div>
+    <div style="margin-top:1.6rem; display:flex; gap:.8rem; justify-content:center;">
+      <button class="btn btn-outline" id="btn-back-date">← Back</button>
+      <button class="btn btn-primary" id="btn-next-summary">See Our Plan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: SUMMARY -->
+<div class="page" id="page-summary">
+  <div class="glass-card">
+    <div class="steps">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+    </div>
+    <div class="glow-line"></div>
+    <div class="summary-header" id="summary-header">❤️ Our Date Plan ❤️</div>
+
+    <div class="summary-row">
+      <div class="icon">💕</div>
+      <div><div class="label">With</div><div class="value" id="sum-name-val">—</div></div>
+    </div>
+    <div class="summary-row" id="sum-location">
+      <div class="icon">📍</div>
+      <div><div class="label">Location</div><div class="value" id="sum-loc-val">—</div></div>
+    </div>
+    <div class="summary-row" id="sum-date">
+      <div class="icon">📅</div>
+      <div><div class="label">Date</div><div class="value" id="sum-date-val">—</div></div>
+    </div>
+    <div class="summary-row" id="sum-time-row">
+      <div class="icon">🕒</div>
+      <div><div class="label">Time</div><div class="value" id="sum-time-val">—</div></div>
+    </div>
+    <div class="summary-row">
+      <div class="icon">🍽️</div>
+      <div>
+        <div class="label">Food</div>
+        <div class="summary-food-list" id="sum-food-val"></div>
+      </div>
+    </div>
+    <div class="glow-line"></div>
+    <p class="summary-closing" id="sum-closing"></p>
+    <div style="margin-top:1.2rem">
+      <button class="btn btn-done" id="btn-restart">💖 It's a Date!</button>
+      <p style="font-size:.75rem;color:var(--blush);margin-top:.8rem;font-style:italic;">screenshot this & save it forever 📸</p>
+    </div>
+  </div>
+</div>
+
+<footer>Made with ❤️ just for you.</footer>
+
+<!-- BACKGROUND MUSIC: Ed Sheeran - Perfect -->
+<div style="position:fixed;bottom:-9999px;left:-9999px;width:200px;height:200px;overflow:hidden;z-index:-1;">
+  <div id="yt-player"></div>
+</div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// ── ED SHEERAN - PERFECT (YouTube IFrame API) ─────────────────────────
+let ytPlayer, ytReady = false, ytMuted = false, ytStarted = false;
+
+window.onYouTubeIframeAPIReady = function() {
+  ytPlayer = new YT.Player('yt-player', {
+    height: '200', width: '200',
+    videoId: '2Vv-BfVoq4g', // Ed Sheeran - Perfect (Official Music Video)
+    playerVars: {
+      autoplay: 0, loop: 1, playlist: '2Vv-BfVoq4g',
+      controls: 0, disablekb: 1, fs: 0, rel: 0,
+      modestbranding: 1, playsinline: 1
+    },
+    events: {
+      onReady: () => { ytReady = true; },
+      onError: (e) => { console.warn('YT error:', e.data); }
+    }
+  });
+};
+
+function startMusic() {
+  if (ytReady && ytPlayer && !ytStarted) {
+    try {
+      ytPlayer.unMute();
+      ytPlayer.setVolume(70);
+      ytPlayer.playVideo();
+      ytStarted = true;
+      document.getElementById('mute-btn').textContent = '🔊';
+    } catch(e) { console.warn('YT play error', e); }
+  } else if (!ytReady) {
+    // retry after a moment if player not ready yet
+    setTimeout(startMusic, 500);
+  }
+}
+
+document.getElementById('mute-btn').addEventListener('click', () => {
+  if (!ytStarted) {
+    startMusic();
+  } else {
+    ytMuted = !ytMuted;
+    try {
+      if (ytMuted) { ytPlayer.mute(); }
+      else { ytPlayer.unMute(); ytPlayer.setVolume(70); }
+    } catch(e) {}
+    document.getElementById('mute-btn').textContent = ytMuted ? '🔇' : '🔊';
+  }
+});
+
+// ── THEME TOGGLE ─────────────────────────────────────────────────────
+let lightMode = false;
+document.getElementById('theme-btn').addEventListener('click', () => {
+  lightMode = !lightMode;
+  document.body.classList.toggle('light', lightMode);
+  document.getElementById('theme-btn').textContent = lightMode ? '☀️' : '🌙';
+});
+
+// ── PARTICLES (floating hearts & sparkles) ──────────────────────────
+const pCanvas = document.getElementById('particles-canvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const PARTICLE_SYMBOLS = ['❤️','💕','✨','💫','🌸','💖','⭐'];
+function spawnParticle() {
+  particles.push({
+    x: Math.random() * pCanvas.width,
+    y: pCanvas.height + 20,
+    size: 14 + Math.random() * 18,
+    speed: .4 + Math.random() * .8,
+    drift: (Math.random() - .5) * .6,
+    opacity: .6 + Math.random() * .4,
+    symbol: PARTICLE_SYMBOLS[Math.floor(Math.random() * PARTICLE_SYMBOLS.length)],
+    rot: Math.random() * 360,
+    rotSpeed: (Math.random() - .5) * 1.5
+  });
+}
+function animateParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  if (Math.random() < .06) spawnParticle();
+  particles = particles.filter(p => p.y > -30);
+  particles.forEach(p => {
+    p.y -= p.speed; p.x += p.drift; p.rot += p.rotSpeed;
+    pCtx.save();
+    pCtx.globalAlpha = p.opacity;
+    pCtx.translate(p.x, p.y);
+    pCtx.rotate(p.rot * Math.PI / 180);
+    pCtx.font = `${p.size}px serif`;
+    pCtx.textAlign = 'center';
+    pCtx.textBaseline = 'middle';
+    pCtx.fillText(p.symbol, 0, 0);
+    pCtx.restore();
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ── CONFETTI ─────────────────────────────────────────────────────────
+const cCanvas = document.getElementById('confetti-canvas');
+const cCtx = cCanvas.getContext('2d');
+cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+window.addEventListener('resize', () => { cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight; });
+let confettiPieces = [], confettiActive = false;
+
+function launchConfetti() {
+  confettiPieces = [];
+  confettiActive = true;
+  const colors = ['#E8537A','#F5A7BC','#C9A8D4','#fff','#FFD700','#8B3A62'];
+  for (let i = 0; i < 160; i++) {
+    confettiPieces.push({
+      x: Math.random() * cCanvas.width,
+      y: -10 - Math.random() * 200,
+      w: 6 + Math.random() * 10,
+      h: 4 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      speed: 2 + Math.random() * 4,
+      drift: (Math.random() - .5) * 2,
+      rotS: (Math.random() - .5) * 6
+    });
+  }
+  animateConfetti();
+}
+function animateConfetti() {
+  if (!confettiActive) return;
+  cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+  confettiPieces = confettiPieces.filter(p => p.y < cCanvas.height + 20);
+  if (!confettiPieces.length) { confettiActive = false; return; }
+  confettiPieces.forEach(p => {
+    p.y += p.speed; p.x += p.drift; p.rot += p.rotS;
+    cCtx.save();
+    cCtx.translate(p.x, p.y);
+    cCtx.rotate(p.rot * Math.PI / 180);
+    cCtx.fillStyle = p.color;
+    cCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    cCtx.restore();
+  });
+  requestAnimationFrame(animateConfetti);
+}
+
+// ── TYPING ANIMATION ─────────────────────────────────────────────────
+function typeText(el, text, speed = 60, cb) {
+  el.classList.add('typing');
+  el.textContent = '';
+  let i = 0;
+  const t = setInterval(() => {
+    el.textContent += text[i++];
+    if (i >= text.length) { clearInterval(t); el.classList.remove('typing'); if(cb) cb(); }
+  }, speed);
+}
+
+// ── PAGE NAVIGATION ──────────────────────────────────────────────────
+const pages = {
+  proposal: document.getElementById('page-proposal'),
+  yes:      document.getElementById('page-yes'),
+  food:     document.getElementById('page-food'),
+  summary:  document.getElementById('page-summary')
+};
+
+function showPage(id) {
+  Object.values(pages).forEach(p => p.classList.remove('active'));
+  pages[id].classList.add('active');
+}
+
+// ── NO BUTTON ────────────────────────────────────────────────────────
+const noMsgs = ['Are you sure? 🥺','Give me a chance ❤️','Think again 😊','Just say yes! 💕','Please? 🙈','Come on… 💌','Pretty please? ✨'];
+let noMsgIdx = 0;
+const tooltip = document.getElementById('no-tooltip');
+
+// Create no button in body
+const btnNo = document.createElement('button');
+btnNo.id = 'btn-no'; btnNo.className = 'btn btn-no'; btnNo.textContent = '🙈 No';
+document.body.appendChild(btnNo);
+
+function placeNoBtn() {
+  // initial position: near the yes button
+  const yesBtn = document.getElementById('btn-yes');
+  if (!yesBtn) return;
+  const rect = yesBtn.getBoundingClientRect();
+  btnNo.style.left = (rect.right + 24) + 'px';
+  btnNo.style.top  = rect.top + 'px';
+}
+
+function moveNoBtn(e) {
+  if (!pages.proposal.classList.contains('active')) return;
+  const bw = btnNo.offsetWidth, bh = btnNo.offsetHeight;
+  const margin = 80;
+  let px, py;
+
+  // pointer position
+  const cx = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth/2;
+  const cy = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight/2;
+  const rect = btnNo.getBoundingClientRect();
+  const dist = Math.hypot(cx - (rect.left + bw/2), cy - (rect.top + bh/2));
+
+  if (dist < 120) {
+    // flee!
+    do {
+      px = margin + Math.random() * (window.innerWidth  - bw - margin*2);
+      py = margin + Math.random() * (window.innerHeight - bh - margin*2);
+    } while (Math.hypot(cx - px, cy - py) < 130);
+
+    btnNo.style.left = px + 'px';
+    btnNo.style.top  = py + 'px';
+
+    tooltip.textContent = noMsgs[noMsgIdx++ % noMsgs.length];
+    tooltip.style.left = Math.min(px, window.innerWidth - 200) + 'px';
+    tooltip.style.top  = (py - 46) + 'px';
+    tooltip.classList.add('show');
+    clearTimeout(tooltip._t);
+    tooltip._t = setTimeout(() => tooltip.classList.remove('show'), 1800);
+  }
+}
+
+window.addEventListener('mousemove', moveNoBtn);
+window.addEventListener('touchmove', moveNoBtn, {passive: true});
+
+// If somehow clicked
+btnNo.addEventListener('click', () => {
+  tooltip.textContent = '🙈 Oops, try the Yes button!';
+  tooltip.classList.add('show');
+  clearTimeout(tooltip._t);
+  tooltip._t = setTimeout(() => tooltip.classList.remove('show'), 1800);
+  // move away immediately
+  moveNoBtn({ clientX: parseInt(btnNo.style.left), clientY: parseInt(btnNo.style.top) });
+});
+
+// ── YES BUTTON ───────────────────────────────────────────────────────
+document.getElementById('btn-yes').addEventListener('click', () => {
+  startMusic();
+  launchConfetti();
+  btnNo.style.display = 'none';
+  tooltip.style.display = 'none';
+  showPage('yes');
+  typeText(document.getElementById('yay-heading'), "Yay! You made my day ❤️", 55);
+});
+
+// ── VALIDATION HELPER ────────────────────────────────────────────────
+function showFieldError(inputEl, errorEl, show) {
+  if (show) {
+    inputEl.classList.add('error');
+    errorEl.classList.add('show');
+  } else {
+    inputEl.classList.remove('error');
+    errorEl.classList.remove('show');
+  }
+}
+// clear error on input
+['name-input','date-input','time-input','location-select','location-custom'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => el.classList.remove('error'));
+});
+
+// ── DATE → FOOD (with validation) ────────────────────────────────────
+document.getElementById('btn-next-food').addEventListener('click', () => {
+  const nameVal = document.getElementById('name-input').value.trim();
+  const sel     = document.getElementById('location-select').value;
+  const cust    = document.getElementById('location-custom').value.trim();
+  const dateVal = document.getElementById('date-input').value;
+  const timeVal = document.getElementById('time-input').value;
+
+  showFieldError(document.getElementById('name-input'),     document.getElementById('err-name'),     !nameVal);
+  showFieldError(document.getElementById('location-select'),document.getElementById('err-location'),  !sel && !cust);
+  showFieldError(document.getElementById('date-input'),     document.getElementById('err-date'),      !dateVal);
+  showFieldError(document.getElementById('time-input'),     document.getElementById('err-time'),      !timeVal);
+  if (!nameVal || (!sel && !cust) || !dateVal || !timeVal) return;
+
+  showPage('food');
+});
+document.getElementById('btn-back-date').addEventListener('click', () => {
+  showPage('yes');
+});
+
+// ── FOOD CARDS ───────────────────────────────────────────────────────
+const foods = [
+  {emoji:'🍕',name:'Pizza'},{emoji:'🍔',name:'Burger'},{emoji:'☕',name:'Cold Coffee'},
+  {emoji:'🍝',name:'Pasta'},{emoji:'🌮',name:'Tacos'},{emoji:'🍣',name:'Sushi'},
+  {emoji:'🍜',name:'Noodles'},{emoji:'🍟',name:'French Fries'},{emoji:'🍦',name:'Ice Cream'},
+  {emoji:'🍰',name:'Cake'},{emoji:'🥤',name:'Mocktail'},{emoji:'🍩',name:'Donuts'}
+];
+let selectedFoods = new Set();
+const foodGrid = document.getElementById('food-grid');
+foods.forEach(f => {
+  const card = document.createElement('div');
+  card.className = 'food-card';
+  card.innerHTML = `<div class="emoji">${f.emoji}</div><div class="name">${f.name}</div>`;
+  card.addEventListener('click', () => {
+    if (selectedFoods.has(f.name)) { selectedFoods.delete(f.name); card.classList.remove('selected'); }
+    else { selectedFoods.add(f.name); card.classList.add('selected'); }
+  });
+  foodGrid.appendChild(card);
+});
+
+// ── FOOD → SUMMARY (with validation) ─────────────────────────────────
+document.getElementById('btn-next-summary').addEventListener('click', () => {
+  // validate food selection
+  if (selectedFoods.size === 0) {
+    document.getElementById('err-food').classList.add('show');
+    return;
+  }
+  document.getElementById('err-food').classList.remove('show');
+
+  // build summary
+  const nameVal = document.getElementById('name-input').value.trim();
+  const sel  = document.getElementById('location-select').value;
+  const cust = document.getElementById('location-custom').value.trim();
+  const loc  = cust || sel || 'TBD';
+  const dateVal = document.getElementById('date-input').value;
+  const timeVal = document.getElementById('time-input').value;
+
+  document.getElementById('sum-name-val').textContent = nameVal || 'My Love';
+  document.getElementById('sum-loc-val').textContent  = loc;
+
+  if (dateVal) {
+    const d = new Date(dateVal + 'T12:00:00');
+    document.getElementById('sum-date-val').textContent = d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  } else {
+    document.getElementById('sum-date-val').textContent = 'A day to remember';
+  }
+
+  if (timeVal) {
+    const [h,m] = timeVal.split(':');
+    const hr = +h; const ampm = hr >= 12 ? 'PM' : 'AM';
+    document.getElementById('sum-time-val').textContent = `${hr % 12 || 12}:${m} ${ampm}`;
+  }
+
+  const foodEl = document.getElementById('sum-food-val');
+  foodEl.innerHTML = '';
+  const chosen = [...selectedFoods];
+  chosen.forEach(name => {
+    const tag = document.createElement('span');
+    tag.className = 'summary-food-tag';
+    const item = foods.find(f => f.name === name);
+    tag.textContent = item ? `${item.emoji} ${name}` : name;
+    foodEl.appendChild(tag);
+  });
+
+  showPage('summary');
+  launchConfetti();
+  typeText(document.getElementById('sum-closing'),
+    `I can't wait to spend this magical day with you, ${nameVal || 'my love'}. Thank you for saying Yes! ❤️`, 45);
+});
+
+// ── RESTART ──────────────────────────────────────────────────────────
+document.getElementById('btn-restart').addEventListener('click', () => {
+  selectedFoods.clear();
+  document.querySelectorAll('.food-card.selected').forEach(c => c.classList.remove('selected'));
+  document.getElementById('name-input').value = '';
+  document.getElementById('location-select').value = '';
+  document.getElementById('location-custom').value = '';
+  document.getElementById('date-input').value = '';
+  document.getElementById('time-input').value = '';
+  document.getElementById('sum-time-row').style.display = 'none';
+  document.getElementById('sum-closing').textContent = '';
+  document.getElementById('err-food').classList.remove('show');
+  btnNo.style.display = '';
+  tooltip.style.display = '';
+  noMsgIdx = 0;
+  showPage('proposal');
+  placeNoBtn();
+});
+
+// ── LOADER & INIT ────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.classList.add('hidden');
+    setTimeout(() => loader.remove(), 800);
+    typeText(document.getElementById('main-heading'), 'Will you go on a date with me? ❤️', 60, () => {
+      typeText(document.getElementById('main-sub'), 'I\'ve been working up the courage… 🥺', 45);
+    });
+    setTimeout(placeNoBtn, 100);
+  }, 1800);
+});
+</script>
+</body>
+</html>
